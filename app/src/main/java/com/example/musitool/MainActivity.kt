@@ -18,6 +18,8 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.sp
+import com.example.musitool.metronome.MetronomeScreen
+import com.example.musitool.metronome.MetronomeViewModel
 import com.example.musitool.notes.NoteTrainerScreen
 import com.example.musitool.notes.NoteTrainerViewModel
 import com.example.musitool.tuner.TunerScreen
@@ -28,34 +30,38 @@ class MainActivity : ComponentActivity() {
 
     private val tunerViewModel: TunerViewModel by viewModels()
     private val noteTrainerViewModel: NoteTrainerViewModel by viewModels()
+    private val metronomeViewModel: MetronomeViewModel by viewModels()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContent {
             MusitoolTheme {
-                MusitoolApp(tunerViewModel, noteTrainerViewModel)
+                MusitoolApp(tunerViewModel, noteTrainerViewModel, metronomeViewModel)
             }
         }
     }
 
-    // Si la app pasa a segundo plano, se libera el micrófono y se pausa el entrenador
+    // Si la app pasa a segundo plano se libera el micrófono, se pausa el entrenador y se detiene el metrónomo
     override fun onStop() {
         super.onStop()
         tunerViewModel.stop()
         noteTrainerViewModel.pause()
+        metronomeViewModel.stop()
     }
 }
 
 enum class Section(val label: String, val icon: String) {
     TUNER("Afinador", "🎸"),
-    NOTES("Notas", "🎼")
+    NOTES("Entrenador", "🎼"),
+    METRONOME("Metrónomo", "🥁")
 }
 
 @Composable
 fun MusitoolApp(
     tunerViewModel: TunerViewModel,
-    noteTrainerViewModel: NoteTrainerViewModel
+    noteTrainerViewModel: NoteTrainerViewModel,
+    metronomeViewModel: MetronomeViewModel
 ) {
     var current by rememberSaveable { mutableStateOf(Section.TUNER) }
 
@@ -79,6 +85,7 @@ fun MusitoolApp(
         when (current) {
             Section.TUNER -> TunerScreen(tunerViewModel, modifier)
             Section.NOTES -> NoteTrainerScreen(noteTrainerViewModel, modifier)
+            Section.METRONOME -> MetronomeScreen(metronomeViewModel, modifier)
         }
     }
 }
